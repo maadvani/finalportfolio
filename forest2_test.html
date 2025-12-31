@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Meghna Advani | The Analytics Outpost</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --ui-bg: rgba(255, 255, 255, 0.95);
+            --accent: #f5576c;
+            --text: #2d3436;
+            --secondary: #6c5ce7;
+            --success: #00b894;
+        }
+
+        * { box-sizing: border-box; }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #a8e6cf; /* Fallback */
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #game-container {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* --- UI OVERLAYS --- */
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+        }
+
+        .header-stats {
+            pointer-events: auto;
+            background: var(--ui-bg);
+            padding: 15px 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            display: inline-block;
+            max-width: 300px;
+            transition: transform 0.2s;
+        }
+        
+        .header-stats:hover { transform: translateY(2px); }
+
+        .header-stats h1 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: var(--text);
+            font-weight: 800;
+        }
+
+        .header-stats p {
+            margin: 5px 0 0 0;
+            font-size: 0.85rem;
+            color: #636e72;
+        }
+
+        .controls-hint {
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        .key {
+            display: inline-block;
+            padding: 2px 6px;
+            border: 1px solid #dfe6e9;
+            border-radius: 4px;
+            background: #fff;
+            box-shadow: 0 2px 0 #dfe6e9;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+
+        /* --- INTERACTION PROMPT --- */
+        #interact-prompt {
+            position: absolute;
+            bottom: 120px; /* Above joystick */
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--text);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 700;
+            display: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 10;
+            pointer-events: auto;
+            cursor: pointer;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateX(-50%) translateY(0);}
+            40% {transform: translateX(-50%) translateY(-10px);}
+            60% {transform: translateX(-50%) translateY(-5px);}
+        }
+
+        /* --- MODALS --- */
+        #modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        #modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-card {
+            background: white;
+            width: 90%;
+            max-width: 650px;
+            max-height: 85vh;
+            border-radius: 24px;
+            padding: 40px;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow-y: auto;
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        #modal-overlay.active .modal-card {
+            transform: scale(1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #f1f2f6;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+            transition: background 0.2s;
+        }
+
+        .modal-close:hover { background: #dfe6e9; }
+
+        .modal-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            color: var(--accent);
+            margin: 0 0 10px 0;
+            line-height: 1.2;
+        }
+
+        .modal-subtitle {
+            font-size: 1rem;
+            color: #636e72;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .modal-body {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: var(--text);
+        }
+
+        .modal-body h3 {
+            margin-top: 25px;
+            font-size: 1.2rem;
+            border-bottom: 2px solid #f1f2f6;
+            padding-bottom: 8px;
+        }
+
+        .modal-body ul { padding-left: 20px; }
+        .modal-body li { margin-bottom: 8px; }
+        
+        .tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        
+        .tech-tag {
+            background: #dfe6e9;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #2d3436;
+        }
+
+        .link-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: var(--text);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        .link-btn:hover { background: var(--accent); }
+
+        /* --- LOADING SCREEN --- */
+        #loading-screen {
+            position: fixed;
+            inset: 0;
+            background: #ffffff;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s;
+        }
+
+        .loader {
+            width: 48px;
+            height: 48px;
+            border: 5px solid #FFF;
+            border-bottom-color: var(--accent);
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+            margin-bottom: 20px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        @keyframes rotation {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        #start-btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            display: none; /* Hidden until loaded */
+            box-shadow: 0 10px 20px rgba(245, 87, 108, 0.3);
+            transition: transform 0.2s;
+        }
+
+        #start-btn:hover { transform: scale(1.05); }
+
+        #error-msg {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .retry-btn {
+            background: #636e72;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        /* --- VIRTUAL JOYSTICK (Mobile) --- */
+        #joystick-zone {
+            position: absolute;
+            bottom: 40px;
+            left: 40px;
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            pointer-events: auto;
+            touch-action: none;
+            display: none; /* Shown on small screens */
+        }
+
+        #joystick-knob {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            pointer-events: none;
+        }
+
+        @media (max-width: 768px) {
+            #joystick-zone { display: block; }
+            .controls-hint { display: none; }
+            #interact-prompt { bottom: 180px; width: 80%; text-align: center; }
+            .modal-card { padding: 25px; width: 95%; }
+            .header-stats { max-width: 200px; padding: 10px 15px; }
+            .header-stats h1 { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading / Start Screen -->
+    <div id="loading-screen">
+        <div id="loading-spinner" class="loader"></div>
+        <h2 id="loading-text" style="color: var(--text); margin-bottom: 5px;">Generating Terrain...</h2>
+        <p style="color: #636e72; font-size: 0.9rem;">Meghna's Interactive Portfolio</p>
+        
+        <div id="error-msg" style="display:none;">
+            <p style="color: #d63031; font-weight: bold;">Loading is taking longer than expected.</p>
+            <button class="retry-btn" onclick="location.reload()">Reload Page</button>
+        </div>
+
+        <button id="start-btn" onclick="startGame()">Enter The Outpost</button>
+    </div>
+
+    <!-- Main 3D Canvas -->
+    <div id="game-container"></div>
+
+    <!-- UI Overlay -->
+    <div id="ui-layer">
+        <div class="header-stats">
+            <h1>Meghna Advani</h1>
+            <p>Data Analyst • Baker • Explorer</p>
+            <div class="controls-hint">
+                <span class="key">WASD</span> to move • <span class="key">SPACE</span> to interact
+            </div>
+        </div>
+        
+        <!-- Virtual Joystick for Mobile -->
+        <div id="joystick-zone">
+            <div id="joystick-knob"></div>
+        </div>
+    </div>
+
+    <!-- Interaction Prompt -->
+    <div id="interact-prompt" onclick="triggerInteraction()">
+        Press Space to Inspect
+    </div>
+
+    <!-- Content Modal -->
+    <div id="modal-overlay">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <h2 class="modal-title" id="m-title">Title</h2>
+            <span class="modal-subtitle" id="m-subtitle">Subtitle</span>
+            <div class="modal-body" id="m-body">
+                <!-- Content injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+    <script>
+        // --- DATA CONFIGURATION ---
+        const WORLD_DATA = [
+            {
+                id: 'intro',
+                type: 'sign',
+                name: 'Welcome!',
+                subtitle: 'Start Here',
+                color: '#ffffff',
+                pos: { x: 0, z: 5 }, // Near spawn
+                content: `
+                    <p>Welcome to <b>The Analytics Outpost</b>.</p>
+                    <p>I'm Meghna Advani, a Data Analyst who believes the best insights come with a side of creativity. This interactive world represents my professional journey.</p>
+                    <h3>How to Explore</h3>
+                    <ul>
+                        <li><b>Red District:</b> NY Philharmonic (Marketing Analytics)</li>
+                        <li><b>Charcoal District:</b> Uber & Operations (CRM & Strategy)</li>
+                        <li><b>Teal District:</b> The Skill Tree (Projects & Tech Stack)</li>
+                        <li><b>Pink District:</b> Creative Clearing (Hobbies & Fun Facts)</li>
+                    </ul>
+                    <p>Walk up to any floating icon and press <b>Space</b> (or tap the button on mobile) to read more.</p>
+                `
+            },
+            {
+                id: 'philharmonic',
+                name: 'Philharmonic Pavilion',
+                subtitle: 'Marketing Data Analyst (2022-2025)',
+                color: '#f5576c', // Red
+                pos: { x: -15, z: -15 },
+                content: `
+                    <p>At the <b>New York Philharmonic</b>, I streamlined KPIs contributing to a more efficient marketing strategy.</p>
+                    <h3>Key Achievements</h3>
+                    <ul>
+                        <li><b>$2.5M Revenue Impact:</b> Streamlined KPIs for subscriptions and ticket sales.</li>
+                        <li><b>Fraud Mitigation:</b> Identified anomalies in promotions, saving 5% potential revenue loss.</li>
+                        <li><b>Audience Growth:</b> Used Time Series Analysis to boost audience purchases by over 15%.</li>
+                        <li><b>Accessibility:</b> Drove strategic segments resulting in 30%+ growth in engagement.</li>
+                    </ul>
+                `
+            },
+            {
+                id: 'uber',
+                name: 'Uber Uplands',
+                subtitle: 'CRM Marketing Intern & Research',
+                color: '#2d3436', // Charcoal
+                pos: { x: 15, z: -15 },
+                content: `
+                    <p>My experience spans global tech giants and academic research centers.</p>
+                    <h3>Uber (CRM Intern)</h3>
+                    <ul>
+                        <li>Analyzed 10+ dimensions using SQL, JQL, and Smartsheet.</li>
+                        <li>Strategized 10+ future campaigns by analyzing engagement metrics.</li>
+                        <li>Refined Marketing's Tableau dashboards.</li>
+                    </ul>
+                    <h3>UC Davis (Research Analyst)</h3>
+                    <ul>
+                        <li>Applied econometric analysis to study the Opioid epidemic's relation to natural disasters.</li>
+                        <li>Co-taught Marketing Research classes focused on regression analysis.</li>
+                    </ul>
+                `
+            },
+            {
+                id: 'skills',
+                name: 'The Skill Tree',
+                subtitle: 'Projects & Technical Arsenal',
+                color: '#00b894', // Teal
+                pos: { x: 0, z: 25 },
+                content: `
+                    <p>My technical toolkit allows me to turn raw data into storytelling.</p>
+                    <div class="tag-container">
+                        <span class="tech-tag">Python</span>
+                        <span class="tech-tag">SQL</span>
+                        <span class="tech-tag">R</span>
+                        <span class="tech-tag">Tableau</span>
+                        <span class="tech-tag">Machine Learning</span>
+                        <span class="tech-tag">BigQuery</span>
+                    </div>
+
+                    <h3>Featured Projects</h3>
+                    <p><b>🏘️ Co-Living Site Selection:</b> SQL & Geospatial analysis for aging population housing.</p>
+                    <p><b>🏠 Airbnb Retention:</b> ML-powered strategy to identify at-risk hosts.</p>
+                    <p><b>💼 VC Market Intelligence:</b> MongoDB & BigQuery analysis of startup funding patterns.</p>
+                    <p><b>📊 Bankruptcy Prediction:</b> Financial modeling to forecast firm distress.</p>
+                    <a href="https://github.com/maadvani" target="_blank" class="link-btn">View on GitHub</a>
+                `
+            },
+            {
+                id: 'creative',
+                name: 'Creative Clearing',
+                subtitle: 'Hobbies & Fun Facts',
+                color: '#fd79a8', // Pink
+                pos: { x: -20, z: 15 },
+                content: `
+                    <p>When I'm not analyzing data, I'm creating in other ways.</p>
+                    <h3>Hobbies</h3>
+                    <div class="tag-container">
+                        <span class="tech-tag">🥯 Baking Bagels</span>
+                        <span class="tech-tag">🧶 Crocheting</span>
+                        <span class="tech-tag">🥾 Hiking</span>
+                        <span class="tech-tag">🔐 Escape Rooms</span>
+                    </div>
+                    <h3>Fun Facts</h3>
+                    <ul>
+                        <li>I accidentally ordered a 5lb bag of flour which launched my baking journey!</li>
+                        <li>I crochet flower bouquets that never wilt.</li>
+                        <li>I try to do an escape room in every new city I visit.</li>
+                        <li>I've held a piglet at an Amish farm (highlight of my life).</li>
+                    </ul>
+                `
+            }
+        ];
+
+        // --- GLOBAL VARIABLES ---
+        let scene, camera, renderer, player, clock;
+        let keys = {};
+        let interactables = []; 
+        let obstacles = []; 
+        let currentFocus = null;
+        let isGameActive = false;
+        let loadCheckInterval;
+        let loadTimer = 0;
+        
+        // Joystick Vars
+        let joyManager = { active: false, origin: {x:0, y:0}, current: {x:0, y:0} };
+
+        // Constants
+        const PLAYER_SPEED = 10;
+        const MAP_RADIUS = 55;
+
+        // --- INITIALIZATION ---
+        
+        // Polling check for THREE.js
+        function checkReady() {
+            if (typeof THREE !== 'undefined') {
+                clearInterval(loadCheckInterval);
+                document.getElementById('loading-spinner').style.display = 'none';
+                document.getElementById('loading-text').innerText = "Ready to Explore";
+                document.getElementById('start-btn').style.display = 'block';
+                if (!scene) init3D();
+            } else {
+                loadTimer++;
+                // If waiting more than 5 seconds (approx 50 checks at 100ms)
+                if (loadTimer > 50) {
+                   document.getElementById('loading-spinner').style.display = 'none';
+                   document.getElementById('error-msg').style.display = 'block'; 
+                }
+            }
+        }
+
+        // Start checking immediately
+        loadCheckInterval = setInterval(checkReady, 100);
+
+        function startGame() {
+            document.getElementById('loading-screen').style.opacity = 0;
+            setTimeout(() => {
+                document.getElementById('loading-screen').style.display = 'none';
+            }, 500);
+            isGameActive = true;
+        }
+
+        function init3D() {
+            try {
+                // Scene Setup
+                scene = new THREE.Scene();
+                scene.background = new THREE.Color(0xa8e6cf);
+                scene.fog = new THREE.Fog(0xa8e6cf, 20, 90);
+
+                // Camera
+                camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+                camera.position.set(0, 15, 15); // High angle
+
+                // Renderer
+                const canvas = document.getElementById('game-container');
+                renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.shadowMap.enabled = true;
+                renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                canvas.appendChild(renderer.domElement);
+
+                // Lights
+                const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+                scene.add(ambientLight);
+
+                const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                dirLight.position.set(50, 80, 50);
+                dirLight.castShadow = true;
+                
+                // Shadow properties
+                dirLight.shadow.mapSize.width = 2048;
+                dirLight.shadow.mapSize.height = 2048;
+                dirLight.shadow.camera.near = 0.1;
+                dirLight.shadow.camera.far = 200;
+                dirLight.shadow.camera.left = -60;
+                dirLight.shadow.camera.right = 60;
+                dirLight.shadow.camera.top = 60;
+                dirLight.shadow.camera.bottom = -60;
+                scene.add(dirLight);
+
+                // Ground
+                const groundGeo = new THREE.CircleGeometry(60, 64);
+                const groundMat = new THREE.MeshStandardMaterial({ 
+                    color: 0x81c784, 
+                    roughness: 0.8 
+                });
+                const ground = new THREE.Mesh(groundGeo, groundMat);
+                ground.rotation.x = -Math.PI / 2;
+                ground.receiveShadow = true;
+                scene.add(ground);
+
+                // Player - Safety fallback for geometry
+                let playerGeo;
+                if (typeof THREE.CapsuleGeometry !== 'undefined') {
+                    playerGeo = new THREE.CapsuleGeometry(0.6, 1.2, 4, 8);
+                } else {
+                    // Fallback for older versions just in case
+                    playerGeo = new THREE.CylinderGeometry(0.6, 0.6, 2, 8);
+                }
+                
+                const playerMat = new THREE.MeshStandardMaterial({ color: 0x2d3436 });
+                player = new THREE.Mesh(playerGeo, playerMat);
+                player.position.set(0, 1.2, 10);
+                player.castShadow = true;
+                scene.add(player);
+
+                // Build World
+                createVegetation();
+                createZones();
+
+                // Event Listeners
+                window.addEventListener('resize', onWindowResize, false);
+                document.addEventListener('keydown', (e) => { keys[e.code] = true; checkSpace(e); });
+                document.addEventListener('keyup', (e) => keys[e.code] = false);
+
+                // Joystick Listeners
+                setupJoystick();
+
+                // Animation Loop
+                clock = new THREE.Clock();
+                animate();
+
+            } catch (e) {
+                console.error("3D Init Failed:", e);
+                document.getElementById('loading-text').innerText = "Graphics Error";
+                document.getElementById('error-msg').style.display = 'block';
+                document.getElementById('loading-spinner').style.display = 'none';
+            }
+        }
+
+        // --- WORLD GENERATION ---
+
+        function createVegetation() {
+            // Create random trees
+            const treeCount = 80;
+            const trunkGeo = new THREE.CylinderGeometry(0.3, 0.5, 2, 6);
+            const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5d4037 });
+            const leavesGeo = new THREE.ConeGeometry(2, 4, 8);
+            const leavesMat = new THREE.MeshStandardMaterial({ color: 0x388e3c });
+
+            for (let i = 0; i < treeCount; i++) {
+                // Polar coordinates for distribution avoiding center
+                const angle = Math.random() * Math.PI * 2;
+                const radius = 10 + Math.random() * 45; // Leave center empty
+                const x = Math.cos(angle) * radius;
+                const z = Math.sin(angle) * radius;
+
+                // Simple collision avoidance with zones (rough check)
+                let tooClose = false;
+                WORLD_DATA.forEach(zone => {
+                    const dx = x - zone.pos.x;
+                    const dz = z - zone.pos.z;
+                    if (Math.sqrt(dx*dx + dz*dz) < 6) tooClose = true;
+                });
+                if (tooClose) continue;
+
+                const group = new THREE.Group();
+                const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+                trunk.position.y = 1;
+                trunk.castShadow = true;
+                
+                const leaves = new THREE.Mesh(leavesGeo, leavesMat);
+                leaves.position.y = 3.5;
+                leaves.castShadow = true;
+
+                group.add(trunk);
+                group.add(leaves);
+                group.position.set(x, 0, z);
+                
+                // Random Scale
+                const s = 0.8 + Math.random() * 0.5;
+                group.scale.set(s, s, s);
+
+                scene.add(group);
+                
+                // Add to obstacles for collision
+                obstacles.push({ x: x, z: z, radius: 1.5 });
+            }
+        }
+
+        function createZones() {
+            // No font loader needed since we use HTML UI
+            WORLD_DATA.forEach(data => {
+                const group = new THREE.Group();
+
+                // Platform
+                const platformGeo = new THREE.CylinderGeometry(5, 5.5, 0.4, 32);
+                const platformMat = new THREE.MeshStandardMaterial({ color: data.color });
+                const platform = new THREE.Mesh(platformGeo, platformMat);
+                platform.position.y = 0.2;
+                platform.receiveShadow = true;
+                group.add(platform);
+
+                // Sign / Monolith
+                const postGeo = new THREE.BoxGeometry(0.4, 3, 0.4);
+                const postMat = new THREE.MeshStandardMaterial({ color: 0x636e72 });
+                const post = new THREE.Mesh(postGeo, postMat);
+                post.position.y = 1.5;
+                group.add(post);
+
+                const boardGeo = new THREE.BoxGeometry(3, 2, 0.2);
+                const boardMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+                const board = new THREE.Mesh(boardGeo, boardMat);
+                board.position.y = 3;
+                group.add(board);
+
+                // Floating Icon
+                const iconGeo = new THREE.IcosahedronGeometry(0.6, 0);
+                const iconMat = new THREE.MeshStandardMaterial({ 
+                    color: data.color, 
+                    emissive: data.color, 
+                    emissiveIntensity: 0.5,
+                    wireframe: true 
+                });
+                const icon = new THREE.Mesh(iconGeo, iconMat);
+                icon.position.y = 5;
+                group.add(icon);
+
+                group.position.set(data.pos.x, 0, data.pos.z);
+                scene.add(group);
+
+                // Add to interactables
+                interactables.push({
+                    mesh: group,
+                    icon: icon,
+                    data: data,
+                    radius: 6 // Interaction radius
+                });
+            });
+        }
+
+        // --- GAME LOGIC ---
+
+        function setupJoystick() {
+            const zone = document.getElementById('joystick-zone');
+            const knob = document.getElementById('joystick-knob');
+            
+            const handleStart = (e) => {
+                e.preventDefault();
+                // Check if touch event or mouse event
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                
+                joyManager.active = true;
+                const rect = zone.getBoundingClientRect();
+                joyManager.origin = { 
+                    x: rect.left + rect.width/2, 
+                    y: rect.top + rect.height/2 
+                };
+                
+                // Update knob immediately on start
+                updateJoystick(clientX, clientY);
+            };
+
+            const handleMove = (e) => {
+                if (!joyManager.active) return;
+                e.preventDefault();
+                
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                
+                updateJoystick(clientX, clientY);
+            };
+            
+            const updateJoystick = (clientX, clientY) => {
+                 const maxDist = 35; // Max joystick travel
+                let dx = clientX - joyManager.origin.x;
+                let dy = clientY - joyManager.origin.y;
+                
+                const dist = Math.sqrt(dx*dx + dy*dy);
+                if (dist > maxDist) {
+                    dx = (dx / dist) * maxDist;
+                    dy = (dy / dist) * maxDist;
+                }
+
+                knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+                
+                // Normalize output (-1 to 1)
+                joyManager.current = { x: dx / maxDist, y: dy / maxDist };
+            }
+
+            const handleEnd = (e) => {
+                e.preventDefault();
+                joyManager.active = false;
+                joyManager.current = { x: 0, y: 0 };
+                knob.style.transform = `translate(-50%, -50%)`;
+            };
+
+            // Mouse Events
+            zone.addEventListener('mousedown', handleStart);
+            window.addEventListener('mousemove', handleMove);
+            window.addEventListener('mouseup', handleEnd);
+            
+            // Touch Events
+            zone.addEventListener('touchstart', handleStart);
+            window.addEventListener('touchmove', handleMove);
+            window.addEventListener('touchend', handleEnd);
+        }
+
+        function getMovementInput() {
+            let dx = 0;
+            let dz = 0;
+
+            // Keyboard
+            if (keys['KeyW'] || keys['ArrowUp']) dz = -1;
+            if (keys['KeyS'] || keys['ArrowDown']) dz = 1;
+            if (keys['KeyA'] || keys['ArrowLeft']) dx = -1;
+            if (keys['KeyD'] || keys['ArrowRight']) dx = 1;
+
+            // Joystick (overrides keyboard if active)
+            if (joyManager.active) {
+                dx = joyManager.current.x;
+                dz = joyManager.current.y;
+            }
+
+            return { dx, dz };
+        }
+
+        function checkCollisions(newX, newZ) {
+            // 1. Map Boundaries
+            if (Math.sqrt(newX*newX + newZ*newZ) > MAP_RADIUS) return true;
+
+            // 2. Obstacles (Trees)
+            for (let obs of obstacles) {
+                const dist = Math.sqrt(Math.pow(newX - obs.x, 2) + Math.pow(newZ - obs.z, 2));
+                if (dist < obs.radius + 0.5) return true; // 0.5 is player radius approx
+            }
+
+            return false;
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (!isGameActive) return;
+
+            const dt = clock.getDelta();
+
+            // --- MOVEMENT ---
+            const input = getMovementInput();
+            if (input.dx !== 0 || input.dz !== 0) {
+                const angle = Math.atan2(input.dx, input.dz);
+                player.rotation.y = angle;
+
+                // Calculate potential new position
+                // Magnitude clamp for joystick
+                const mag = Math.min(1, Math.sqrt(input.dx*input.dx + input.dz*input.dz));
+                const moveDist = PLAYER_SPEED * dt * mag;
+                
+                const nextX = player.position.x + Math.sin(angle) * moveDist;
+                const nextZ = player.position.z + Math.cos(angle) * moveDist;
+
+                if (!checkCollisions(nextX, nextZ)) {
+                    player.position.x = nextX;
+                    player.position.z = nextZ;
+                }
+            }
+
+            // --- CAMERA FOLLOW ---
+            // Smoothly interpolate camera position
+            const targetCamPos = new THREE.Vector3(
+                player.position.x, 
+                player.position.y + 20, // Height
+                player.position.z + 18  // Distance back
+            );
+            camera.position.lerp(targetCamPos, 0.1);
+            camera.lookAt(player.position);
+
+            // --- INTERACTIONS ---
+            let found = null;
+            interactables.forEach(obj => {
+                // Animate icons
+                obj.icon.rotation.y += dt;
+                obj.icon.position.y = 5 + Math.sin(Date.now() * 0.003) * 0.3;
+
+                // Check distance
+                const dist = player.position.distanceTo(obj.mesh.position);
+                if (dist < obj.radius) found = obj;
+            });
+
+            if (found !== currentFocus) {
+                currentFocus = found;
+                const prompt = document.getElementById('interact-prompt');
+                if (found) {
+                    prompt.style.display = 'block';
+                    prompt.innerHTML = `Inspect <b>${found.data.name}</b>`;
+                } else {
+                    prompt.style.display = 'none';
+                }
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        function checkSpace(e) {
+            if (e.code === 'Space') triggerInteraction();
+        }
+
+        function triggerInteraction() {
+            if (currentFocus) {
+                openModal(currentFocus.data);
+            }
+        }
+
+        // --- UI FUNCTIONS ---
+        function openModal(data) {
+            document.getElementById('m-title').innerText = data.name;
+            document.getElementById('m-subtitle').innerText = data.subtitle;
+            document.getElementById('m-body').innerHTML = data.content;
+            document.getElementById('modal-overlay').classList.add('active');
+            isGameActive = false; // Pause movement inputs
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').classList.remove('active');
+            isGameActive = true;
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+    </script>
+</body>
+</html>

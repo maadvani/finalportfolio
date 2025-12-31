@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meghna Advani | RPG Portfolio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --ui-bg: rgba(255, 255, 255, 0.9);
+            --accent: #f5576c;
+            --text: #2d3436;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #a8e6cf;
+        }
+
+        #game-container {
+            width: 100%;
+            height: 100%;
+        }
+
+        #ui-overlay {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: var(--ui-bg);
+            padding: 15px 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .controls-hint {
+            font-size: 0.9rem;
+            color: var(--text);
+            margin-top: 5px;
+        }
+
+        .key {
+            display: inline-block;
+            padding: 2px 6px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background: #fff;
+            font-weight: bold;
+        }
+
+        #content-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            width: 90%;
+            max-width: 600px;
+            background: white;
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            display: none;
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #content-modal.active {
+            display: block;
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            color: var(--text);
+        }
+
+        .modal-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .modal-body {
+            line-height: 1.7;
+            color: var(--text);
+        }
+
+        #interact-prompt {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            display: none;
+            animation: pulse 1s infinite;
+            z-index: 50;
+        }
+
+        @keyframes pulse {
+            0% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.1); }
+            100% { transform: translateX(-50%) scale(1); }
+        }
+
+        #loading-screen {
+            position: fixed;
+            inset: 0;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 0.5s ease;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        #error-container {
+            text-align: center;
+            display: none;
+            max-width: 300px;
+            margin-top: 20px;
+        }
+
+        .retry-btn {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loading-screen">
+        <div class="spinner"></div>
+        <p id="loading-text" style="margin-top: 20px; font-weight: bold;">Growing the Forest...</p>
+        <div id="error-container">
+            <p style="color: #d63031; font-weight: bold;">The forest is taking a while to grow.</p>
+            <p style="font-size: 0.8rem; color: #636e72;">This usually happens if the 3D engine is slow to load. Try clicking the button below to force a start.</p>
+            <button class="retry-btn" onclick="location.reload()">Refresh Page</button>
+        </div>
+    </div>
+
+    <div id="ui-overlay">
+        <div style="font-weight: 700; font-size: 1.1rem; color: var(--accent);">Meghna's Forest</div>
+        <div class="controls-hint">
+            Use <span class="key">W</span> <span class="key">A</span> <span class="key">S</span> <span class="key">D</span> to walk.<br>
+            Explore the islands to view projects.
+        </div>
+    </div>
+
+    <div id="interact-prompt">Press [SPACE] to Inspect</div>
+
+    <div id="content-modal">
+        <button class="modal-close" onclick="closeModal()">×</button>
+        <div id="modal-content">
+            <h2 class="modal-title" id="m-title">Project Title</h2>
+            <div class="modal-body" id="m-body">
+                Content goes here...
+            </div>
+        </div>
+    </div>
+
+    <div id="game-container"></div>
+
+    <!-- Script loading with fallback and onload -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.146.0/build/three.min.js" onload="checkInit()" onerror="scriptError()"></script>
+
+    <script>
+        const WORLD_DATA = [
+            {
+                id: 'philharmonic',
+                name: 'NY Philharmonic',
+                pos: { x: -15, z: -15 },
+                color: '#f5576c',
+                content: `
+                    <h3>Marketing Data Analyst</h3>
+                    <p><b>Impact:</b> $2.5M improvement in revenue through KPI streamlining.</p>
+                    <ul>
+                        <li>Identified promotion anomalies to prevent 5% revenue loss.</li>
+                        <li>Used Time Series Analysis to boost audience purchases by 15%.</li>
+                        <li>Accessibility program grew engagement by 30%.</li>
+                    </ul>
+                `
+            },
+            {
+                id: 'uber',
+                name: 'Uber CRM',
+                pos: { x: 15, z: -15 },
+                color: '#2d3436',
+                content: `
+                    <h3>CRM Marketing Intern</h3>
+                    <p><b>The Mix:</b> Analyzing 10+ dimensions with SQL & Tableau.</p>
+                    <p>Strategized for 10+ future global campaigns using in-house automation platform data.</p>
+                `
+            },
+            {
+                id: 'skills',
+                name: 'The Skill Tree',
+                pos: { x: 0, z: 20 },
+                color: '#4ecdc4',
+                content: `
+                    <h3>The Master Toolkit</h3>
+                    <p><b>Languages:</b> Python, SQL, R, JavaScript, MongoDB.</p>
+                    <p><b>Specialties:</b> Machine Learning, Data Viz, Predictive Modeling, Time Series.</p>
+                `
+            },
+            {
+                id: 'crochet',
+                name: 'Creative Clearing',
+                pos: { x: -18, z: 15 },
+                color: '#ff9ff3',
+                content: `
+                    <h3>Baker & Creator</h3>
+                    <p>I apply data precision to baking fresh bagels every weekend. I also craft non-wilting crochet bouquets.</p>
+                `
+            }
+        ];
+
+        let scene, camera, renderer, player, clock;
+        let keys = {};
+        let interactableObjects = [];
+        let currentNearbyObject = null;
+        let isInitialized = false;
+
+        const PLAYER_SPEED = 0.15;
+
+        // Force a check if the script takes too long
+        setTimeout(() => {
+            if (!isInitialized) {
+                if (typeof THREE !== 'undefined') {
+                    init();
+                } else {
+                    document.getElementById('error-container').style.display = 'block';
+                    document.getElementById('loading-text').style.display = 'none';
+                }
+            }
+        }, 5000);
+
+        function checkInit() {
+            if (typeof THREE !== 'undefined') {
+                init();
+            }
+        }
+
+        function scriptError() {
+            document.getElementById('error-container').style.display = 'block';
+            document.getElementById('loading-text').style.display = 'none';
+        }
+
+        function init() {
+            if (isInitialized) return;
+            isInitialized = true;
+
+            const container = document.getElementById('game-container');
+            if (!container) return;
+
+            clock = new THREE.Clock();
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xa8e6cf);
+            scene.fog = new THREE.Fog(0xa8e6cf, 10, 60);
+
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            container.appendChild(renderer.domElement);
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+            scene.add(ambientLight);
+
+            const sunLight = new THREE.DirectionalLight(0xffffff, 1);
+            sunLight.position.set(10, 20, 10);
+            sunLight.castShadow = true;
+            scene.add(sunLight);
+
+            const groundGeo = new THREE.CircleGeometry(60, 32);
+            const groundMat = new THREE.MeshStandardMaterial({ color: 0x81c784 });
+            const ground = new THREE.Mesh(groundGeo, groundMat);
+            ground.rotation.x = -Math.PI / 2;
+            ground.receiveShadow = true;
+            scene.add(ground);
+
+            const playerGeo = new THREE.CapsuleGeometry(0.5, 1, 4, 8);
+            const playerMat = new THREE.MeshStandardMaterial({ color: 0xf5576c });
+            player = new THREE.Mesh(playerGeo, playerMat);
+            player.position.y = 1;
+            player.castShadow = true;
+            scene.add(player);
+
+            createForest();
+            createDistrictZones();
+
+            window.addEventListener('keydown', e => { keys[e.code] = true; });
+            window.addEventListener('keyup', e => { keys[e.code] = false; });
+            
+            window.addEventListener('keydown', e => {
+                if (e.code === 'Space' && currentNearbyObject) {
+                    openModal(currentNearbyObject.data);
+                }
+            });
+
+            // Clean exit from loading screen
+            const loadingScreen = document.getElementById('loading-screen');
+            const uiOverlay = document.getElementById('ui-overlay');
+            loadingScreen.style.opacity = '0';
+            setTimeout(() => {
+                loadingScreen.style.display = 'none';
+                uiOverlay.style.opacity = '1';
+            }, 500);
+
+            animate();
+        }
+
+        function createTree(x, z) {
+            const group = new THREE.Group();
+            const trunkGeo = new THREE.CylinderGeometry(0.2, 0.3, 2);
+            const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5d4037 });
+            const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+            trunk.position.y = 1;
+            group.add(trunk);
+
+            const leavesGeo = new THREE.SphereGeometry(1.2, 8, 8);
+            const leavesMat = new THREE.MeshStandardMaterial({ color: 0x388e3c });
+            const leaves = new THREE.Mesh(leavesGeo, leavesMat);
+            leaves.position.y = 2.5;
+            group.add(leaves);
+
+            group.position.set(x, 0, z);
+            scene.add(group);
+        }
+
+        function createForest() {
+            for(let i = 0; i < 60; i++) {
+                const r = 10 + Math.random() * 40;
+                const angle = Math.random() * Math.PI * 2;
+                createTree(Math.cos(angle) * r, Math.sin(angle) * r);
+            }
+        }
+
+        function createDistrictZones() {
+            WORLD_DATA.forEach(data => {
+                const group = new THREE.Group();
+                const platformGeo = new THREE.CylinderGeometry(4, 4, 0.5, 32);
+                const platformMat = new THREE.MeshStandardMaterial({ color: data.color });
+                const platform = new THREE.Mesh(platformGeo, platformMat);
+                platform.position.y = 0.1;
+                group.add(platform);
+
+                const boardGeo = new THREE.BoxGeometry(2, 3, 0.2);
+                const boardMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+                const board = new THREE.Mesh(boardGeo, boardMat);
+                board.position.y = 2;
+                group.add(board);
+
+                const iconGeo = new THREE.IcosahedronGeometry(0.5, 0);
+                const iconMat = new THREE.MeshStandardMaterial({ color: data.color, wireframe: true });
+                const icon = new THREE.Mesh(iconGeo, iconMat);
+                icon.position.y = 4.5;
+                group.add(icon);
+
+                group.position.set(data.pos.x, 0, data.pos.z);
+                scene.add(group);
+
+                interactableObjects.push({ 
+                    mesh: group, 
+                    data: data,
+                    icon: icon
+                });
+            });
+        }
+
+        function handleMovement() {
+            if (!player) return;
+
+            const moveX = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
+            const moveZ = (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0) - (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0);
+
+            if (moveX !== 0 || moveZ !== 0) {
+                const angle = Math.atan2(moveX, moveZ);
+                player.rotation.y = angle;
+                const nextX = player.position.x + Math.sin(angle) * PLAYER_SPEED;
+                const nextZ = player.position.z + Math.cos(angle) * PLAYER_SPEED;
+                if (Math.sqrt(nextX*nextX + nextZ*nextZ) < 55) {
+                    player.position.x = nextX;
+                    player.position.z = nextZ;
+                }
+            }
+
+            const targetCamX = player.position.x;
+            const targetCamY = player.position.y + 10;
+            const targetCamZ = player.position.z + 12;
+
+            camera.position.lerp(new THREE.Vector3(targetCamX, targetCamY, targetCamZ), 0.1);
+            camera.lookAt(player.position);
+        }
+
+        function checkInteractions() {
+            let found = null;
+            interactableObjects.forEach(obj => {
+                const dist = player.position.distanceTo(obj.mesh.position);
+                obj.icon.rotation.y += 0.02;
+                obj.icon.position.y = 4.5 + Math.sin(Date.now() * 0.005) * 0.2;
+                if (dist < 5) found = obj;
+            });
+
+            if (found) {
+                currentNearbyObject = found;
+                document.getElementById('interact-prompt').style.display = 'block';
+                document.getElementById('interact-prompt').innerText = `Press [SPACE] to view ${found.data.name}`;
+            } else {
+                currentNearbyObject = null;
+                document.getElementById('interact-prompt').style.display = 'none';
+            }
+        }
+
+        function openModal(data) {
+            document.getElementById('m-title').innerText = data.name;
+            document.getElementById('m-body').innerHTML = data.content;
+            document.getElementById('content-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('content-modal').classList.remove('active');
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            handleMovement();
+            checkInteractions();
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            if (!camera || !renderer) return;
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>

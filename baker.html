@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meghna Advani | Data Analyst & Baker</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        :root {
+            --cream: #fdfaf7;
+            --dough: #f4e1d2;
+            --berry: #f5576c;
+            --glaze: #f093fb;
+            --text: #2d3436;
+            --text-light: #636e72;
+            --accent-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--cream);
+            color: var(--text);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Loading Screen */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--cream);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+        .loader-content {
+            text-align: center;
+        }
+
+        .loader-icon {
+            font-size: 3rem;
+            animation: bounce 1s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-20px); }
+        }
+
+        /* Three.js Background */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(253, 250, 247, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--berry);
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 100px 0;
+            position: relative;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 5rem;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .hero .tagline {
+            font-size: 1.25rem;
+            color: var(--text-light);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .hero-badges {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            opacity: 0;
+        }
+
+        .badge {
+            background: white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        /* About Section */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .about-image-wrapper {
+            position: relative;
+            border-radius: 30px;
+            overflow: hidden;
+            aspect-ratio: 4/5;
+            background: var(--dough);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .about-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .section-label {
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--berry);
+            font-weight: 700;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Experience Timeline */
+        .experience-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 24px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            border: 1px solid rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+            position: relative;
+        }
+
+        .experience-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .exp-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .exp-company {
+            color: var(--berry);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .exp-date {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .exp-bullets {
+            list-style: none;
+            color: var(--text-light);
+        }
+
+        .exp-bullets li {
+            margin-bottom: 0.8rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .exp-bullets li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--berry);
+        }
+
+        /* Projects */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+        }
+
+        .project-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            border: 1px solid rgba(0,0,0,0.05);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .project-card:hover {
+            box-shadow: 0 20px 40px rgba(245, 87, 108, 0.1);
+            border-color: var(--berry);
+        }
+
+        .project-emoji {
+            font-size: 2.5rem;
+        }
+
+        .tech-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: var(--cream);
+            padding: 0.3rem 0.8rem;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        /* Skills */
+        .skills-wheel {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .skill-group {
+            text-align: center;
+            width: 200px;
+        }
+
+        .skill-icon {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 1rem;
+            font-size: 2rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 3rem; }
+            .about-grid { grid-template-columns: 1fr; }
+            .projects-grid { grid-template-columns: 1fr; }
+            nav { padding: 1rem 1.5rem; }
+            .nav-links { display: none; }
+        }
+
+        footer {
+            padding: 4rem 0;
+            text-align: center;
+            background: white;
+        }
+
+        .contact-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 2rem;
+            background: var(--text);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            margin-top: 2rem;
+            transition: transform 0.3s;
+        }
+
+        .contact-pill:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="loader-content">
+            <div class="loader-icon">🥯</div>
+            <p style="margin-top: 1rem; font-weight: 600;">Preparing the ingredients...</p>
+        </div>
+    </div>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <nav>
+        <div class="logo">MA.</div>
+        <ul class="nav-links">
+            <li><a href="#about">The Baker</a></li>
+            <li><a href="#experience">The Experience</a></li>
+            <li><a href="#projects">The Mix</a></li>
+            <li><a href="#contact">Say Hello</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <!-- Hero Section -->
+        <section class="hero" id="home">
+            <h1>Mixing Data,<br>Baking Insights.</h1>
+            <p class="tagline">Meghna Advani — Master's Student at Purdue. Turning complex dimensions into actionable business recipes.</p>
+            <div class="hero-badges">
+                <div class="badge">📊 Data Analyst</div>
+                <div class="badge">🥯 Bagel Connoisseur</div>
+                <div class="badge">🧶 Crochet Artist</div>
+                <div class="badge">🚂 Purdue Boilermaker</div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about">
+            <div class="about-grid">
+                <div class="about-image-wrapper">
+                    <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?q=80&w=2072&auto=format&fit=crop" alt="Baking Inspiration">
+                </div>
+                <div class="about-content">
+                    <span class="section-label">The Baker's Story</span>
+                    <h2 class="section-title">Insights are best served fresh.</h2>
+                    <p>I’m Meghna, a data analyst who believes the best insights come with a side of creativity. Whether I'm diving into datasets or building dashboards, I apply the same precision needed for a perfect batch of bagels.</p>
+                    <p style="margin-top: 1rem;">With 4+ years of experience at organizations like <b>Uber</b> and the <b>NY Philharmonic</b>, I’ve learned that data is just like dough—it needs the right environment to rise into something valuable.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Experience Section -->
+        <section id="experience">
+            <span class="section-label">The Kitchen Log</span>
+            <h2 class="section-title">Professional Kneading</h2>
+            
+            <div class="experience-card">
+                <div class="exp-header">
+                    <div>
+                        <h3>Marketing Data Analyst</h3>
+                        <div class="exp-company">New York Philharmonic</div>
+                    </div>
+                    <div class="exp-date">2022 — 2025</div>
+                </div>
+                <ul class="exp-bullets">
+                    <li>Streamlined KPIs driving over $2.5M improvement in revenue.</li>
+                    <li>Utilized time series analysis to boost audience purchases by over 15%.</li>
+                    <li>Drove accessibility program segments resulting in 30%+ engagement growth.</li>
+                </ul>
+            </div>
+
+            <div class="experience-card">
+                <div class="exp-header">
+                    <div>
+                        <h3>CRM Marketing Intern</h3>
+                        <div class="exp-company">Uber</div>
+                    </div>
+                    <div class="exp-date">Summer 2021</div>
+                </div>
+                <ul class="exp-bullets">
+                    <li>Analyzed 10+ dimensions for marketing operations using SQL and Tableau.</li>
+                    <li>Strategized for 10+ future campaigns by analyzing past engagement metrics.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="projects">
+            <span class="section-label">The Signature Mix</span>
+            <h2 class="section-title">Data Projects</h2>
+            <div class="projects-grid">
+                <div class="project-card">
+                    <div class="project-emoji">🏘️</div>
+                    <h4>Co-Living Site Selection</h4>
+                    <p>Optimizing locations for aging populations using US county-level geospatial data and SQL.</p>
+                    <div class="tech-tags">
+                        <span class="tag">SQL</span>
+                        <span class="tag">Geospatial</span>
+                        <span class="tag">Tableau</span>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-emoji">🏠</div>
+                    <h4>Airbnb Host Retention</h4>
+                    <p>Predictive ML models to identify at-risk hosts and recommend personalized CRM tactics.</p>
+                    <div class="tech-tags">
+                        <span class="tag">Python</span>
+                        <span class="tag">Scikit-Learn</span>
+                        <span class="tag">ML</span>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-emoji">💼</div>
+                    <h4>VC Market Intelligence</h4>
+                    <p>Transforming MongoDB data to identify high-growth sectors for Horizon Ventures.</p>
+                    <div class="tech-tags">
+                        <span class="tag">MongoDB</span>
+                        <span class="tag">BigQuery</span>
+                        <span class="tag">Python</span>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-emoji">🏦</div>
+                    <h4>Bankruptcy Prediction</h4>
+                    <p>Econometric modeling to forecast financial distress using data mining techniques.</p>
+                    <div class="tech-tags">
+                        <span class="tag">Python</span>
+                        <span class="tag">Statistics</span>
+                        <span class="tag">Data Mining</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hobbies/Skills -->
+        <section id="hobbies">
+            <span class="section-label">Ingredients</span>
+            <h2 class="section-title">The Toolkit</h2>
+            <div class="skills-wheel">
+                <div class="skill-group">
+                    <div class="skill-icon">🐍</div>
+                    <h4>Python & R</h4>
+                </div>
+                <div class="skill-group">
+                    <div class="skill-icon">💾</div>
+                    <h4>SQL & NoSQL</h4>
+                </div>
+                <div class="skill-group">
+                    <div class="skill-icon">📉</div>
+                    <h4>Tableau</h4>
+                </div>
+                <div class="skill-group">
+                    <div class="skill-icon">🧠</div>
+                    <h4>ML Models</h4>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer id="contact">
+        <div class="container">
+            <h2 class="section-title">Ready to bake some brilliance?</h2>
+            <p>I'm currently looking for opportunities where I can combine analytical rigor with creative problem solving.</p>
+            <a href="mailto:advani3@purdue.edu" class="contact-pill">
+                <span>📧 advani3@purdue.edu</span>
+            </a>
+            <div style="margin-top: 3rem; color: var(--text-light); font-size: 0.8rem;">
+                © 2025 Meghna Advani • Made with Data, Bagel Dough, and Three.js
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 1. Initial Setup & GSAP
+        gsap.registerPlugin(ScrollTrigger);
+        
+        window.onload = () => {
+            const loader = document.getElementById('loader');
+            loader.style.opacity = '0';
+            setTimeout(() => loader.style.display = 'none', 500);
+
+            // Intro Animation
+            const tl = gsap.timeline();
+            tl.to(".hero h1", { opacity: 1, y: 0, duration: 1, ease: "power4.out" })
+              .to(".hero .tagline", { opacity: 1, y: 0, duration: 1, ease: "power4.out" }, "-=0.6")
+              .to(".hero-badges", { opacity: 1, duration: 1 }, "-=0.6");
+
+            // Scroll animations for sections
+            document.querySelectorAll('section').forEach(section => {
+                gsap.from(section.querySelectorAll('.section-label, .section-title, .about-grid, .experience-card, .project-card'), {
+                    scrollTrigger: {
+                        trigger: section,
+                        start: "top 80%",
+                    },
+                    y: 50,
+                    opacity: 0,
+                    duration: 0.8,
+                    stagger: 0.2,
+                    ease: "power2.out"
+                });
+            });
+        };
+
+        // 2. Three.js Background Implementation
+        const canvas = document.querySelector('#bg-canvas');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 5;
+
+        // Particle System (The "Ingredients")
+        const particlesCount = 1500;
+        const posArray = new Float32Array(particlesCount * 3);
+        const colorArray = new Float32Array(particlesCount * 3);
+
+        const colors = [
+            new THREE.Color('#f5576c'), // Berry
+            new THREE.Color('#f093fb'), // Glaze
+            new THREE.Color('#f4e1d2'), // Dough
+        ];
+
+        for(let i = 0; i < particlesCount * 3; i+=3) {
+            // Position
+            posArray[i] = (Math.random() - 0.5) * 10;
+            posArray[i+1] = (Math.random() - 0.5) * 10;
+            posArray[i+2] = (Math.random() - 0.5) * 10;
+
+            // Color
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            colorArray[i] = randomColor.r;
+            colorArray[i+1] = randomColor.g;
+            colorArray[i+2] = randomColor.b;
+        }
+
+        const particlesGeometry = new THREE.BufferGeometry();
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colorArray, 3));
+
+        const particlesMaterial = new THREE.PointsMaterial({
+            size: 0.015,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.6
+        });
+
+        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particlesMesh);
+
+        // Animation Loop
+        let mouseX = 0;
+        let mouseY = 0;
+
+        document.addEventListener('mousemove', (event) => {
+            mouseX = event.clientX / window.innerWidth - 0.5;
+            mouseY = event.clientY / window.innerHeight - 0.5;
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Subtle rotation
+            particlesMesh.rotation.y += 0.001;
+            particlesMesh.rotation.x += 0.0005;
+
+            // Follow mouse subtly
+            particlesMesh.position.x += (mouseX * 0.5 - particlesMesh.position.x) * 0.05;
+            particlesMesh.position.y += (-mouseY * 0.5 - particlesMesh.position.y) * 0.05;
+
+            // Scroll interaction
+            const scrollPos = window.scrollY / window.innerHeight;
+            particlesMesh.position.z = scrollPos * 2;
+            particlesMesh.rotation.z = scrollPos * 0.5;
+
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        animate();
+
+        // Smooth scrolling for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>

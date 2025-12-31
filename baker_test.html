@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meghna Ashok Advani | Data Analyst | Marketing & Product Analytics</title>
+    
+    <!-- Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,700;1,6..96,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        :root {
+            --cream: #fdfaf7;
+            --dough: #f4e1d2;
+            --berry: #f5576c;
+            --sugar-cookie: #f9e5bc;
+            --frosting: #ffffff;
+            --text: #2d3436;
+            --candy-cane: repeating-linear-gradient(45deg, #f5576c, #f5576c 12px, #ffffff 12px, #ffffff 24px);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--cream);
+            color: var(--text);
+            overflow-x: hidden;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        /* --- AESTHETIC BACKGROUND OVERLAYS --- */
+        .studio-glow {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 40%, #ffffff 0%, var(--cream) 100%);
+            z-index: -2;
+        }
+
+        .bakery-font { font-family: 'Bodoni Moda', serif; }
+
+        /* --- RECRUITER QUICK VIEW --- */
+        .recruiter-card {
+            background: #fff;
+            border: 1px solid #eee;
+            border-top: 4px solid var(--berry);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.04);
+            border-radius: 8px;
+        }
+
+        /* --- CONTACT HEADER --- */
+        .contact-bar {
+            display: flex; gap: 2rem; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .contact-link {
+            display: flex; align-items: center; gap: 8px; color: var(--text); transition: color 0.3s ease;
+        }
+        .contact-link:hover { color: var(--berry); }
+
+        /* --- 3D FROSTED SQUARE COOKIES --- */
+        .cookie-signet {
+            width: 60px; height: 60px; background: var(--sugar-cookie); border-radius: 12px;
+            position: relative; z-index: 10; display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; box-shadow: 0 6px 0px #d4bc8d, 0 15px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .cookie-signet::before {
+            content: ''; position: absolute; inset: 6px; background: var(--frosting); border-radius: 8px;
+            z-index: -1; box-shadow: inset 0 -2px 5px rgba(0,0,0,0.05), 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .timeline-line { position: absolute; left: 27px; top: 0; bottom: 0; width: 2px; background: var(--dough); opacity: 0.5; }
+
+        /* --- POINTY QUALITY ASSURANCE SEALS --- */
+        .quality-seal {
+            width: 145px; height: 145px; background: var(--berry); color: white;
+            display: flex; align-items: center; justify-content: center; text-align: center;
+            font-weight: 800; text-transform: uppercase; font-size: 0.45rem; letter-spacing: 0.5px;
+            clip-path: polygon(50% 0%, 58% 12%, 71% 8%, 75% 21%, 88% 21%, 88% 34%, 99% 41%, 92% 53%, 97% 66%, 85% 71%, 83% 85%, 70% 84%, 63% 96%, 50% 90%, 37% 96%, 30% 84%, 17% 85%, 15% 71%, 3% 66%, 8% 53%, 1% 41%, 12% 34%, 12% 21%, 25% 21%, 29% 8%, 42% 12%);
+            box-shadow: 0 6px 15px rgba(245, 87, 108, 0.4); transition: transform 0.3s ease; padding: 22px; line-height: 1.3;
+        }
+        .quality-seal:hover { transform: scale(1.1) rotate(5deg); }
+
+        /* --- NUTRITION LABEL --- */
+        .nutrition-label {
+            background: white; border: 2px solid #000; padding: 1.5rem;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: black; width: 100%;
+        }
+        .nutrition-header { border-bottom: 8px solid #000; margin-bottom: 8px; padding-bottom: 8px; }
+        .nutrition-row {
+            display: flex; justify-content: space-between; border-bottom: 1px solid #000;
+            padding: 5px 0; font-size: 0.85rem;
+        }
+        .nutrition-row.bold { font-weight: 900; border-bottom: 3px solid #000; }
+        .nutrition-row.indent { padding-left: 12px; }
+
+        /* --- PROJECT GALLERY SLIDER --- */
+        .gallery-container {
+            display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 3rem;
+            padding: 4rem 2rem; scrollbar-width: none; scroll-behavior: smooth;
+        }
+        .gallery-container::-webkit-scrollbar { display: none; }
+        .gallery-item { flex: 0 0 calc(50% - 1.5rem); scroll-snap-align: center; }
+        @media (max-width: 1024px) { .gallery-item { flex: 0 0 100%; } }
+
+        /* --- PASTRY BOX SYSTEM --- */
+        .box-wrapper { perspective: 2000px; cursor: pointer; position: relative; }
+        .pastry-box {
+            position: relative; width: 100%; height: 420px; transform-style: preserve-3d; transition: transform 0.6s ease;
+            box-shadow: 0 16px 0px #e0e0e0, 0 30px 60px rgba(0,0,0,0.1); border-radius: 8px;
+        }
+        .box-lid {
+            position: absolute; width: 100%; height: 100%; background: #fff; border: 14px solid transparent;
+            border-image: var(--candy-cane) 30; z-index: 20; transform-origin: top;
+            transition: transform 1.2s cubic-bezier(0.165, 0.84, 0.44, 1);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;
+        }
+        .box-window {
+            width: 85%; height: 75%; background: rgba(255, 255, 255, 0.6); border: 2px solid rgba(0,0,0,0.04);
+            backdrop-filter: blur(5px); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative;
+        }
+        .box-wrapper.is-open .box-lid { transform: rotateX(125deg); }
+        .box-title-label {
+            position: absolute; bottom: -18px; background: #000; color: #fff; font-size: 0.85rem;
+            font-weight: 900; padding: 6px 20px; text-transform: uppercase; letter-spacing: 2px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+        }
+        .box-base {
+            position: absolute; width: 100%; height: 100%; background: #fdfdfd; border: 1px solid #eee; z-index: 10;
+            padding: 2.5rem; display: flex; flex-direction: column; justify-content: flex-end;
+            box-shadow: inset 0 40px 80px rgba(0,0,0,0.04); border-radius: 4px;
+        }
+        .sheet {
+            position: absolute; background: #fff; padding: 1.2rem; box-shadow: 10px 10px 30px rgba(0,0,0,0.06); border: 1px solid #eee;
+            z-index: 30; font-family: 'Courier New', Courier, monospace; transition: all 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0; pointer-events: none;
+        }
+        .review-sheet { top: 10%; left: -90px; width: 240px; transform: rotate(-7deg) translateX(-30px); border-left: 8px solid var(--dough); }
+        .order-slip { top: 5%; right: -90px; width: 170px; transform: rotate(10deg) translateX(30px); border-top: 8px solid var(--berry); }
+        .box-wrapper.is-open .sheet { opacity: 1; pointer-events: auto; transform: rotate(var(--rot)) translate(0, 0); }
+
+        .inner-baked-visual {
+            position: absolute; top: 40%; left: 50%;
+            transform: translate(-50%, 0); font-size: 7.5rem; opacity: 0;
+            transition: all 0.6s 0.3s ease;
+            filter: drop-shadow(0 20px 40px rgba(0,0,0,0.15));
+        }
+        .box-wrapper.is-open .inner-baked-visual { opacity: 1; transform: translate(-50%, -40px); }
+
+        .review-note {
+            background: #fff; padding: 2.5rem; border-radius: 2px;
+            box-shadow: 5px 5px 20px rgba(0,0,0,0.02); border-top: 5px solid var(--berry);
+            position: relative; transition: transform 0.3s ease;
+        }
+
+        #loader { position: fixed; inset: 0; background: var(--cream); z-index: 10000; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .rolling-pin { width: 80px; height: 12px; background: #d2b48c; border-radius: 6px; animation: roll 2s infinite ease-in-out; }
+        @keyframes roll { 0% { transform: translateX(-40px) rotate(0deg); } 50% { transform: translateX(40px) rotate(360deg); } 100% { transform: translateX(-40px) rotate(720deg); } }
+
+        .check-item {
+            display: flex; align-items: center; gap: 12px; font-size: 0.85rem; margin-bottom: 12px;
+            color: var(--text); text-decoration: none; font-weight: 700;
+        }
+        .box-mark { width: 16px; height: 16px; border: 2px solid var(--berry); position: relative; flex-shrink: 0; }
+        .box-mark.checked::after { content: '✓'; position: absolute; top: -10px; left: 1px; color: var(--berry); font-weight: bold; font-size: 1.3rem; }
+
+        html { scroll-behavior: smooth; }
+    </style>
+</head>
+<body>
+
+    <div class="studio-glow"></div>
+
+    <div id="loader">
+        <div class="rolling-pin"></div>
+        <p class="mt-4 bakery-font italic text-gray-500">Preheating the Analytics Oven...</p>
+    </div>
+
+    <!-- HEADER NAVIGATION -->
+    <nav class="fixed top-0 w-full p-8 flex justify-between items-center z-50 mix-blend-multiply">
+        <div class="logo bakery-font text-3xl font-bold">M.A.</div>
+        <div class="contact-bar hidden md:flex">
+            <a href="#" class="contact-link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Resume (PDF)</a>
+            <a href="mailto:advani3@purdue.edu" class="contact-link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/></svg>Email</a>
+            <a href="https://linkedin.com/in/meghnaadvani" target="_blank" class="contact-link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/></svg>LinkedIn</a>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-6 relative z-10">
+        
+        <!-- HERO SECTION: FONT SIZE & ACCESSIBILITY OPTIMIZED -->
+        <section class="min-h-screen flex flex-col justify-center py-20 pt-32">
+            <div class="max-w-6xl">
+                <span class="uppercase tracking-[0.5em] text-[0.8rem] font-black text-pink-500 mb-8 block">Meghna Ashok Advani</span>
+                <h1 class="text-7xl md:text-9xl font-black tracking-tight leading-none mb-6 text-gray-800">Data Analyst.</h1>
+                <h2 class="text-3xl md:text-5xl text-gray-400 font-light mb-12">Marketing & Product Analytics</h2>
+                
+                <div class="flex flex-wrap gap-6 mb-12 text-[0.9rem] font-bold text-gray-600 uppercase tracking-widest border-l-4 border-pink-500 pl-8">
+                    <span>SQL</span> <span class="text-pink-300">·</span> 
+                    <span>Python</span> <span class="text-pink-300">·</span> 
+                    <span>Tableau</span> <span class="text-pink-300">·</span> 
+                    <span>Experimentation</span> <span class="text-pink-300">·</span> 
+                    <span>ML-driven Segmentation</span>
+                </div>
+
+                <!-- RECRUITER QUICK VIEW -->
+                <div class="recruiter-card p-12 w-full">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-16">
+                        <div>
+                            <p class="text-[0.7rem] font-black text-pink-500 uppercase tracking-widest mb-6">Target Roles</p>
+                            <ul class="text-base md:text-lg font-bold space-y-3">
+                                <li>Data Analyst</li>
+                                <li>Product Analyst</li>
+                                <li>Marketing / Growth Analytics</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <p class="text-[0.7rem] font-black text-pink-500 uppercase tracking-widest mb-6">Core Strengths</p>
+                            <ul class="text-base md:text-lg space-y-3 font-medium">
+                                <li>Revenue & Churn Analysis</li>
+                                <li>A/B Testing & Design</li>
+                                <li>KPI & BI Dashboarding</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <p class="text-[0.7rem] font-black text-pink-500 uppercase tracking-widest mb-6">Quantified Impact</p>
+                            <ul class="text-base md:text-lg font-bold space-y-4">
+                                <li class="text-2xl">$2.5M+ <span class="text-[0.7rem] font-medium text-gray-400 block mt-1 uppercase tracking-widest italic">Revenue Improvement</span></li>
+                                <li class="text-2xl">5% <span class="text-[0.7rem] font-medium text-gray-400 block mt-1 uppercase tracking-widest italic">Revenue Leakage Mitigated</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MEET THE BAKER -->
+        <section class="py-24 border-t border-dough" id="about">
+            <div class="flex flex-col md:flex-row gap-16 items-center md:items-start max-w-6xl mx-auto">
+                <div class="flex-none">
+                    <div class="w-48 h-48 md:w-56 md:h-56 rounded-full border-8 border-white shadow-2xl overflow-hidden ring-4 ring-dough/30 relative bg-dough flex items-center justify-center">
+                        <img src="profile.jpg" alt="Meghna Ashok Advani" class="w-full h-full object-cover grayscale" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <span class="hidden text-white font-black text-4xl">MA</span>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <span class="uppercase tracking-[0.4em] text-[0.7rem] font-black text-gray-400 mb-8 block">The Origin Story</span>
+                    <h2 class="bakery-font text-5xl md:text-6xl mb-10 text-gray-800">Fermenting <i>Strategy.</i></h2>
+                    <div class="space-y-8 text-gray-600 font-light leading-relaxed text-lg md:text-xl text-justify">
+                        <p>It started with a kitchen mishap: an accidental order of <span class="text-pink-600 font-bold">5 pounds of flour</span>. This sparked an obsession with sourdough fermentation—learning that small variables like temperature and timing dictate the entire outcome. This mirrored my rising moment at the <span class="text-pink-600 font-bold italic text-justify">Center for Analytics and Technology in Society</span>, where I used mathematical models to tackle the opioid epidemic. Data is exactly like dough: reactive, high-potential, and requiring disciplined technique to provide sustenance.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- INGREDIENTS -->
+        <section class="py-24 border-t border-dough" id="ingredients">
+            <div class="max-w-6xl mx-auto space-y-20">
+                <!-- Education -->
+                <div class="w-full">
+                    <h2 class="bakery-font text-5xl md:text-6xl text-gray-800 mb-16">Certified Sourcing</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-16">
+                        <!-- PURDUE -->
+                        <div class="flex gap-8 items-start group">
+                            <div class="text-5xl opacity-20 group-hover:opacity-100 transition-opacity">🏅</div>
+                            <div class="flex-1">
+                                <h3 class="text-2xl font-extrabold text-gray-800">Purdue University</h3>
+                                <p class="text-pink-600 font-bold text-[0.8rem] uppercase tracking-widest mb-2 leading-tight">Mitch Daniels School of Business</p>
+                                <p class="text-gray-400 text-[0.75rem] italic">MS Business Analytics & Info Mgmt // Expected Aug 2026</p>
+                            </div>
+                        </div>
+                        <!-- UNIVERSITY OF CALIFORNIA, DAVIS -->
+                        <div class="flex gap-8 items-start group">
+                            <div class="text-5xl opacity-20 group-hover:opacity-100 transition-opacity">📜</div>
+                            <div class="flex-1">
+                                <h3 class="text-2xl font-extrabold text-gray-800">University of California, Davis</h3>
+                                <p class="text-pink-600 font-bold text-[0.8rem] uppercase tracking-widest mb-2 leading-tight">B.S. Managerial Economics & Psychology</p>
+                                <p class="text-gray-400 text-[0.75rem] italic">Double Major // Graduated June 2022</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ANALYTICAL FACTS -->
+                <div class="w-full">
+                    <div class="nutrition-label shadow-2xl">
+                        <div class="nutrition-header">
+                            <h2 class="text-3xl md:text-4xl font-black uppercase leading-none">Analytical Facts</h2>
+                            <p class="font-bold text-[0.9rem] mt-2">Serving Size: 1 Full-Stack Data Strategist</p>
+                        </div>
+                        <div class="border-b-4 border-black text-[0.8rem] font-black text-right py-2 uppercase tracking-tighter">Verified Proficiency Tiers</div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-16 mt-4">
+                            <!-- Col 1 -->
+                            <div>
+                                <div class="nutrition-row bold uppercase"><span>Core Processing</span><span>Advanced</span></div>
+                                <div class="nutrition-row indent"><span>SQL (BigQuery, PostgreSQL)</span><span>Advanced</span></div>
+                                <div class="nutrition-row indent"><span>Tableau & Looker Studio</span><span>Advanced</span></div>
+                                <div class="nutrition-row indent"><span>MS Excel (Adv. Modeling)</span><span>Advanced</span></div>
+                                <div class="nutrition-row indent"><span>Python (Scikit-Learn, Pandas)</span><span>Proficient</span></div>
+                                <div class="nutrition-row indent"><span>MongoDB / NoSQL</span><span>Proficient</span></div>
+                            </div>
+                            <!-- Col 2 -->
+                            <div>
+                                <div class="nutrition-row bold uppercase"><span>Applied Methods</span><span>Proficient</span></div>
+                                <div class="nutrition-row indent"><span>Marketing Automation</span><span>Proficient</span></div>
+                                <div class="nutrition-row indent"><span>Time Series Analysis</span><span>Proficient</span></div>
+                                <div class="nutrition-row indent"><span>A/B Testing & Focus Groups</span><span>Proficient</span></div>
+                                <div class="nutrition-row indent"><span>Stakeholder Management</span><span>Advanced</span></div>
+                                <div class="nutrition-row indent"><span>Unstructured Data (NLP)</span><span>Novice</span></div>
+                            </div>
+                        </div>
+                        <p class="text-[0.7rem] mt-6 leading-tight italic">*Competency levels derived from high-impact outcomes at Uber, NY Phil, and UC Davis research.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- QUALITY ASSURANCE SEALS -->
+        <section class="py-24 border-t border-dough" id="quality-assurance">
+            <h2 class="bakery-font text-5xl mb-16 text-center text-gray-800">Quality Assurance <small class="text-xs uppercase tracking-widest opacity-40 ml-4">Certified Seals</small></h2>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-10">
+                <!-- 1 AWS -->
+                <div class="text-center group flex flex-col items-center">
+                    <div class="quality-seal bg-orange-500 shadow-orange-200 opacity-60 group-hover:opacity-100 transition-opacity">
+                        <div class="flex flex-col gap-1">
+                            <span class="text-[0.4rem]">Amazon Web Services</span><br>
+                            <span class="text-[0.55rem] font-black leading-tight">AWS Certified Cloud Practitioner</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- 2 Azure -->
+                <div class="text-center group flex flex-col items-center">
+                    <div class="quality-seal bg-blue-600 shadow-blue-200 opacity-60 group-hover:opacity-100 transition-opacity">
+                        <div class="flex flex-col gap-1">
+                            <span class="text-[0.35rem]">Microsoft Certified</span><br>
+                            <span class="text-[0.7rem] font-black leading-tight">Azure AI Fundamentals</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- 3 PAC -->
+                <div class="text-center group flex flex-col items-center">
+                    <div class="quality-seal bg-indigo-600 shadow-indigo-200 opacity-60 group-hover:opacity-100 transition-opacity">
+                        <div class="flex flex-col gap-1">
+                            <span class="text-[0.35rem]">Product School</span><br>
+                            <span class="text-[0.6rem] font-black leading-tight">Product Analytics Micro-Certification (PAC)™</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- 4 SAS AI -->
+                <div class="text-center group flex flex-col items-center">
+                    <div class="quality-seal bg-blue-400 shadow-blue-100 opacity-60 group-hover:opacity-100 transition-opacity">
+                        <div class="flex flex-col gap-1">
+                            <span class="text-[0.35rem]">SAS Institute</span><br>
+                            <span class="text-[0.7rem] font-black leading-tight">AI Foundations Knowledge Badge</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- 5 SAS SQL -->
+                <div class="text-center group flex flex-col items-center">
+                    <div class="quality-seal bg-blue-800 shadow-blue-300 opacity-60 group-hover:opacity-100 transition-opacity">
+                        <div class="flex flex-col gap-1">
+                            <span class="text-[0.35rem]">SAS Institute</span><br>
+                            <span class="text-[0.7rem] font-black leading-tight">SAS SQL Essentials Knowledge Badge</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- 6 Google -->
+                <div class="text-center group flex flex-col items-center">
+                    <div class="quality-seal bg-green-500 shadow-green-100 opacity-60 group-hover:opacity-100 transition-opacity">
+                        <div class="flex flex-col gap-1">
+                            <span class="text-[0.45rem]">Google</span><br>
+                            <span class="text-[0.7rem] font-black leading-tight">Fundamentals of Digital Marketing</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- THE BATCH RECORD -->
+        <section class="py-24 border-t border-dough" id="experience">
+            <h2 class="bakery-font text-5xl md:text-6xl mb-20 text-gray-800">The Batch Record <small class="text-xs uppercase tracking-widest opacity-40 ml-4">Full Professional Journal</small></h2>
+            <div class="relative max-w-5xl mx-auto">
+                <div class="timeline-line"></div>
+
+                <!-- 1. NY Phil -->
+                <div class="timeline-item relative pl-24 mb-32 group">
+                    <div class="absolute left-0 top-0 cookie-signet">🎼</div>
+                    <div>
+                        <span class="text-pink-500 font-bold text-sm uppercase tracking-widest">Aug 2022 — July 2025</span>
+                        <h3 class="text-3xl md:text-4xl font-extrabold mt-4 text-gray-800 tracking-tight">New York Philharmonic</h3>
+                        <p class="text-gray-500 text-base mb-6 font-bold uppercase tracking-widest">Marketing Data Analyst</p>
+                        <ul class="text-base md:text-lg text-gray-600 space-y-6 max-w-3xl font-light text-justify">
+                            <li>• Streamlined KPIs (Subscriptions, Ticket Sales Growth, Churn Rate, and ROI of specific campaigns) contributing to a more efficient marketing strategy, driving over <b>$2.5M improvement in revenue</b>.</li>
+                            <li>• Identified anomalies for ongoing promotions to prevent misuse or fraud, mitigating over <b>5% of potential revenue loss</b> and ensuring promotional integrity.</li>
+                            <li>• Utilized time series analysis and segmentation strategies to identify audience purchase patterns, honing cadences of marketing materials and boosting audience purchases by over <b>15%</b>.</li>
+                            <li>• Drove strategic segments for an accessibility program, resulting in <b>30%+ growth</b> in engagement.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 2. Uber -->
+                <div class="timeline-item relative pl-24 mb-32 group">
+                    <div class="absolute left-0 top-0 cookie-signet">🚗</div>
+                    <div>
+                        <span class="text-pink-500 font-bold text-sm uppercase tracking-widest">Summer 2021</span>
+                        <h3 class="text-3xl md:text-4xl font-extrabold mt-4 text-gray-800 tracking-tight">Uber</h3>
+                        <p class="text-gray-500 text-base mb-6 font-bold uppercase tracking-widest">CRM Marketing Intern</p>
+                        <ul class="text-base md:text-lg text-gray-600 space-y-6 max-w-3xl font-light text-justify">
+                            <li>• Presented recommendations for processes within marketing operations by analyzing 10+ dimensions utilizing tools such as <b>Smartsheet, SQL, JQL</b>, and Google Sheets.</li>
+                            <li>• Conducted analysis and built reports on engagement metrics from past campaigns operating Uber's in-house Marketing automation platform to strategize for 10+ future global campaigns.</li>
+                            <li>• Collaborated with the Marketing Analytics team to provide recommendations for refining Marketing's Tableau dashboard.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 3. UC Davis CATS -->
+                <div class="timeline-item relative pl-24 mb-32 group">
+                    <div class="absolute left-0 top-0 cookie-signet">🔬</div>
+                    <div>
+                        <span class="text-pink-500 font-bold text-sm uppercase tracking-widest">March 2021 — June 2022</span>
+                        <h3 class="text-3xl md:text-4xl font-extrabold mt-4 text-gray-800 tracking-tight">UC Davis Center for Analytics (CATS)</h3>
+                        <p class="text-gray-500 text-base mb-6 font-bold uppercase tracking-widest">Research Analyst</p>
+                        <ul class="text-base md:text-lg text-gray-600 space-y-6 max-w-3xl font-light text-justify">
+                            <li>• Co-taught Marketing Research class; investigated effectiveness of social media to convey academic topics and measure impact through regression analysis and visualization techniques.</li>
+                            <li>• Applied econometric analysis and visualizations through Tableau and R to determine how natural disasters affected the Opioid epidemic in California, delivering critical insights to address public health challenges.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 4. ASUCD Housing -->
+                <div class="timeline-item relative pl-24 mb-32 group">
+                    <div class="absolute left-0 top-0 cookie-signet">🏠</div>
+                    <div>
+                        <span class="text-pink-500 font-bold text-sm uppercase tracking-widest">Jan 2021 — June 2022</span>
+                        <h3 class="text-3xl md:text-4xl font-extrabold mt-4 text-gray-800 tracking-tight">ASUCD Housing Advising</h3>
+                        <p class="text-gray-500 text-base mb-6 font-bold uppercase tracking-widest">Marketing & Communications Director</p>
+                        <ul class="text-base md:text-lg text-gray-600 space-y-6 max-w-3xl font-light text-justify">
+                            <li>• Analyzed historical engagement data to rebuild the marketing mix, resulting in a <b>3x increase</b> in student outreach and verified interaction.</li>
+                            <li>• Organized Housing Week 2021 and 2022 for over <b>30,000 students</b> while collaborating with cross-functional teams and coordinating with 70+ property managers.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 5. UC Davis Venture Catalyst -->
+                <div class="timeline-item relative pl-24 group">
+                    <div class="absolute left-0 top-0 cookie-signet">💡</div>
+                    <div>
+                        <span class="text-pink-500 font-bold text-sm uppercase tracking-widest">Dec 2020 — June 2022</span>
+                        <h3 class="text-3xl md:text-4xl font-extrabold mt-4 text-gray-800 tracking-tight">UC Davis Venture Catalyst</h3>
+                        <p class="text-gray-500 text-base mb-6 font-bold uppercase tracking-widest">Market Research Intern</p>
+                        <ul class="text-base md:text-lg text-gray-600 space-y-6 max-w-3xl font-light text-justify">
+                            <li>• Executed Audience Reengagement Research Project by examining focus groups and A/B testing, developing a guide exploring dimensions/channels and audience segmentation.</li>
+                            <li>• Delivered Market Intelligence Competitive Analysis reports on industry trends, enabling startups to refine market positioning and strategy.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SIGNATURE MENU: GALLERY -->
+        <section class="py-24 border-t border-dough" id="projects">
+            <h2 class="bakery-font text-5xl md:text-6xl mb-12 text-center text-gray-800">Signature Menu <small class="text-xs uppercase tracking-widest opacity-40 ml-4">The Boutique Gallery</small></h2>
+            <div class="flex justify-center gap-6 mb-16">
+                <button onclick="document.querySelector('.gallery-container').scrollBy({left: -400, behavior: 'smooth'})" class="p-4 border border-dough rounded-full hover:bg-dough transition-all">← Previous</button>
+                <button onclick="document.querySelector('.gallery-container').scrollBy({left: 400, behavior: 'smooth'})" class="p-4 border border-dough rounded-full hover:bg-dough transition-all">Next Order →</button>
+            </div>
+            <div class="gallery-container">
+                <!-- Project 1 -->
+                <div class="gallery-item">
+                    <div class="box-wrapper" onclick="this.classList.toggle('is-open')">
+                        <div class="pastry-box">
+                            <div class="box-lid">
+                                <div class="box-window">
+                                    <div class="window-content"><p class="text-[1.1rem] uppercase font-black tracking-widest mb-3 text-pink-600">Ingredients</p><p class="text-xl font-black text-black leading-tight">Python · ML · Scikit-Learn</p></div>
+                                    <div class="box-title-label">Airbnb Host Retention</div>
+                                </div>
+                            </div>
+                            <div class="inner-baked-visual">🥯</div>
+                            <div class="box-base">
+                                <p class="text-[0.8rem] text-pink-500 font-bold italic mb-3 uppercase tracking-widest">Predictive Churn Strategy</p>
+                                <p class="text-sm text-gray-600 font-light leading-relaxed text-justify">Developed a machine learning-powered retention strategy to identify at-risk hosts and recommend personalized tactics.</p>
+                            </div>
+                            <div class="sheet review-sheet"><p class="text-[0.8rem] font-black border-b-2 border-black mb-3 uppercase">Batch Review</p><p class="text-[0.75rem] leading-snug"><b>Metric:</b> 85% Prediction Accuracy. <b>Future:</b> Integrate real-time sentiment analysis from support tickets.</p></div>
+                            <div class="sheet order-slip"><p class="text-[0.75rem] font-black border-b border-gray-300 mb-3 uppercase tracking-widest">Project Slip</p><a href="#" class="check-item"><div class="box-mark checked"></div>GitHub</a><a href="#" class="check-item"><div class="box-mark"></div>Slide-Deck</a></div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Project 2 -->
+                <div class="gallery-item">
+                    <div class="box-wrapper" onclick="this.classList.toggle('is-open')">
+                        <div class="pastry-box">
+                            <div class="box-lid">
+                                <div class="box-window">
+                                    <div class="window-content"><p class="text-[1rem] uppercase font-black tracking-widest mb-3 text-pink-600">Ingredients</p><p class="text-xl font-black text-black leading-tight">SQL · GIS · Tableau</p></div>
+                                    <div class="box-title-label">Co-Living Site Selection</div>
+                                </div>
+                            </div>
+                            <div class="inner-baked-visual">🧁</div>
+                            <div class="box-base">
+                                <p class="text-[0.8rem] text-pink-500 font-bold italic mb-3 uppercase tracking-widest">Aging Pop. Expansion</p>
+                                <p class="text-sm text-gray-600 font-light leading-relaxed text-justify">Analyzed US county-level data to identify optimal locations for building co-living spaces tailored to aging populations.</p>
+                            </div>
+                            <div class="sheet review-sheet"><p class="text-[0.8rem] font-black border-b-2 border-black mb-3 uppercase">Batch Review</p><p class="text-[0.75rem] leading-snug"><b>Metric:</b> 15 Target Counties identified. <b>Future:</b> Scale model to international demographic shifts.</p></div>
+                            <div class="sheet order-slip"><p class="text-[0.75rem] font-black border-b border-gray-300 mb-3 uppercase tracking-widest">Project Slip</p><a href="#" class="check-item"><div class="box-mark checked"></div>GitHub</a><a href="#" class="check-item"><div class="box-mark"></div>Slide-Deck</a></div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Project 3 -->
+                <div class="gallery-item">
+                    <div class="box-wrapper" onclick="this.classList.toggle('is-open')">
+                        <div class="pastry-box">
+                            <div class="box-lid">
+                                <div class="box-window">
+                                    <div class="window-content"><p class="text-[1.1rem] uppercase font-black tracking-widest mb-3 text-pink-600">Ingredients</p><p class="text-xl font-black text-black leading-tight">MongoDB · BigQuery</p></div>
+                                    <div class="box-title-label">VC Market Intelligence</div>
+                                </div>
+                            </div>
+                            <div class="inner-baked-visual">🥖</div>
+                            <div class="box-base">
+                                <p class="text-[0.8rem] text-pink-500 font-bold italic mb-3 uppercase tracking-widest">Strategic Startup Trends</p>
+                                <p class="text-sm text-gray-600 font-light leading-relaxed text-justify">Transformed MongoDB data and delivered strategic insights on high-growth sectors in the startup ecosystem.</p>
+                            </div>
+                            <div class="sheet review-sheet"><p class="text-[0.75rem] font-black border-b-2 border-black mb-2 uppercase">Batch Review</p><p class="text-[0.7rem] leading-snug"><b>Metric:</b> 20% faster ETL pipeline for Crunchbase data. <b>Future:</b> Automate geographic trend heatmapping.</p></div>
+                            <div class="sheet order-slip"><p class="text-[0.75rem] font-black border-b border-gray-300 mb-3 uppercase tracking-widest">Project Slip</p><a href="#" class="check-item"><div class="box-mark checked"></div>GitHub</a><a href="#" class="check-item"><div class="box-mark"></div>Slide-Deck</a></div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Project 4 -->
+                <div class="gallery-item">
+                    <div class="box-wrapper" onclick="this.classList.toggle('is-open')">
+                        <div class="pastry-box">
+                            <div class="box-lid">
+                                <div class="box-window">
+                                    <div class="window-content"><p class="text-[1.1rem] uppercase font-black tracking-widest mb-3 text-pink-600">Ingredients</p><p class="text-xl font-black text-black leading-tight">Python · Econometrics</p></div>
+                                    <div class="box-title-label">Bankruptcy Prediction</div>
+                                </div>
+                            </div>
+                            <div class="inner-baked-visual">🥨</div>
+                            <div class="box-base">
+                                <p class="text-[0.8rem] text-pink-500 font-bold italic mb-3 uppercase tracking-widest">Distress Forecasting</p>
+                                <p class="text-sm text-gray-600 font-light leading-relaxed text-justify">Developed a predictive model to forecast financial distress and firm collapse using econometric measures.</p>
+                            </div>
+                            <div class="sheet review-sheet"><p class="text-[0.75rem] font-black border-b-2 border-black mb-3 uppercase">Batch Review</p><p class="text-[0.7rem] leading-snug"><b>Metric:</b> Identified bankruptcy risk 6 months pre-event. <b>Future:</b> Apply model to current post-IPO tech trends.</p></div>
+                            <div class="sheet order-slip"><p class="text-[0.8rem] font-black border-b border-gray-300 mb-3 uppercase tracking-widest">Project Slip</p><a href="#" class="check-item"><div class="box-mark"></div>GitHub</a><a href="#" class="check-item"><div class="box-mark checked"></div>Slide-Deck</a></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BAKERY REVIEWS -->
+        <section class="py-24 border-t border-dough" id="reviews">
+            <h2 class="bakery-font text-5xl mb-16 text-center text-gray-800">Order Feedback <small class="text-xs uppercase tracking-widest opacity-40 ml-4">Verified Reviews</small></h2>
+            <div class="grid md:grid-cols-3 gap-10">
+                <div class="review-note">
+                    <p class="text-xs font-black text-pink-500 mb-6 uppercase tracking-widest">Executive Chef (Manager)</p>
+                    <p class="text-gray-600 italic text-base md:text-lg mb-8 text-justify">"Meghna doesn't just deliver data; she delivers strategic recipes that actually grow the business. Her work on revenue KPIs was perfectly proofed."</p>
+                    <p class="text-sm font-bold">— Director of Marketing, New York Philharmonic</p>
+                </div>
+                <div class="review-note">
+                    <p class="text-xs font-black text-blue-500 mb-6 uppercase tracking-widest">Sous-Analyst (Peer)</p>
+                    <p class="text-gray-600 italic text-base md:text-lg mb-8 text-justify">"Incredibly patient with messy datasets. She has the same precision in her SQL queries as she does in her meticulous hand-stitched crochet work."</p>
+                    <p class="text-sm font-bold">— Sr. Marketing Analyst, NY Phil</p>
+                </div>
+                <div class="review-note">
+                    <p class="text-xs font-black text-gray-500 mb-6 uppercase tracking-widest">Guest Critic (Academic)</p>
+                    <p class="text-gray-600 italic text-base md:text-lg mb-8 text-justify">"A unique ability to synthesize behavioral psychology with econometrics. A top-tier ingredient for any high-growth strategy team."</p>
+                    <p class="text-sm font-bold">— Research Supervisor, UC Davis</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="py-32 text-center border-t border-dough mt-20">
+            <h2 class="bakery-font text-5xl mb-10 text-gray-800 italic">Ready to cook up some insights?</h2>
+            <div class="flex flex-col items-center gap-8">
+                <a href="mailto:advani3@purdue.edu" class="text-2xl md:text-3xl font-bold hover:text-pink-500 transition-colors border-b-2 border-pink-500 pb-1 uppercase tracking-wider">advani3@purdue.edu</a>
+                <p class="text-[0.7rem] uppercase tracking-[0.6em] opacity-30">© 2025 Meghna Ashok Advani // Hand-baked with Data & Purpose</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        window.addEventListener('load', () => {
+            document.getElementById('loader').style.opacity = '0';
+            setTimeout(() => document.getElementById('loader').style.display = 'none', 800);
+            gsap.registerPlugin(ScrollTrigger);
+            gsap.utils.toArray('.timeline-item, .gallery-item, .nutrition-label, .review-note, .recruiter-card').forEach(item => {
+                gsap.from(item, {
+                    scrollTrigger: { trigger: item, start: "top 88%", toggleActions: "play none none reverse" },
+                    y: 30, opacity: 0, duration: 1, ease: "power3.out"
+                });
+            });
+        });
+    </script>
+</body>
+</html>
